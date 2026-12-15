@@ -1,0 +1,120 @@
+// Integration tests use an ephemeral, headless browser context. No user data directory is used.
+import {createRequire} from "node:module";
+import {execFileSync} from "node:child_process";
+import {join} from "node:path";
+import {unlinkSync} from "node:fs";
+import assert from "node:assert/strict";
+import {server,make} from "./media.mjs";
+import {root,id,host} from "./host.mjs";
+const {chromium}=createRequire(import.meta.url)("playwright");
+make();
+const ext=join(root,"extension");
+// Keep the cancellation target running long enough for a real pointer click.
+const {s,url}=await server({segmentDelay:1700});
+let ctx;
+try{
+  ctx=await chromium.launchPersistentContext("",{headless:true,channel:"msedge",
+    args:["--disable-extensions-except="+ext,"--load-extension="+ext,"--disable-background-networking","--no-first-run"],viewport:{width:400,height:600},deviceScaleFactor:2});
+  ctx.setDefaultTimeout(14000);
+  const web=ctx.pages()[0]||await ctx.newPage();
+  const sw=ctx.serviceWorkers().find(w=>w.url().includes(id))||await ctx.waitForEvent("serviceworker",{predicate:w=>w.url().includes(id),timeout:9000});
+  console.log("Worker",sw.url());
+  await web.goto(url+"index.html");
+  await web.waitForFunction(()=>document.querySelector("video")?.videoWidth>0);
+  async function popup(){
+    const p=ctx.waitForEvent("page");
+    await sw.evaluate(()=>chrome.tabs.create({active:false,url:chrome.runtime.getURL("popup.html")}));
+    const ui=await p;
+    ui.on("pageerror",err=>console.error("Popup error",err));
+    await ui.waitForSelector("#sourceBox");
+    console.log(await ui.locator("body").innerText());
+    return ui;
+  }
+  let ui=await popup();
+  assert.match(await ui.locator("#status").innerText(),/已连接/);
+  await ui.locator(".row").first().waitFor();
+  const opts=await ui.locator("#source option").allTextContents();
+  console.log(opts);
+  for (const type of ["MP4","HLS","DASH"])assert.ok(opts.some(v=>v.includes(type)),type);
+  await ui.locator("#source").selectOption(String(opts.findIndex(v=>v.includes("DASH"))));
+  await ui.locator(".row").nth(1).waitFor();
+  console.log(await ui.locator("body").innerText());
+  await ui.screenshot({path:join(root,"build","popup.png")});
+  await ui.locator("#audio").click();assert.match(await ui.locator(".row").first().innerText(),/kbps/);
+  await ui.locator("#video").click();
+  await ui.locator(".row").nth(1).click();
+  assert.match(await ui.locator("#download").innerText(),/180p/);
+  await ui.locator("#download").click();await ui.locator("#tasks").waitFor();
+  await ui.close();
+  await web.waitForTimeout(2500);
+  ui=await popup();await ui.locator("#history").click();
+  await ui.getByText(/已完成|下载失败/).first().waitFor();
+  await ui.screenshot({path:join(root,"build","task.png")});
+  console.log(await ui.locator("#tasks").innerText());
+  const job=await sw.evaluate(async()=>Object.values(await chrome.storage.session.get(null)).find(t=>t?.subtitle));
+  assert.equal(job.state,"done");assert.ok(job.file.startsWith("春日漫游"));
+  unlinkSync(join((await host({op:"ping"})).folder,job.file));
+  await ui.locator("#clear").click();
+  await ui.getByText("还没有下载任务").waitFor();
+  await ui.close();
+  await web.evaluate(async()=>{let v=document.querySelector("video"); v.currentTime=0;await v.play()});
+  ui=await popup();
+  let rindex=(await ui.locator("#source option").allTextContents()).findIndex(x=>x.includes("实时保存"));
+  assert.ok(rindex>=0);
+  await ui.locator("#source").selectOption(String(rindex));
+  await ui.locator("#fromStart").check();
+  assert.match(await ui.locator("#download").innerText(),/从头/);
+  await ui.locator("#download").click();
+  await ui.locator("#tasks").waitFor();
+  await ui.getByText(/已完成|下载失败/).first().waitFor();
+  console.log(await ui.locator("#tasks").innerText());
+  const rec=await sw.evaluate(async()=>Object.values(await chrome.storage.session.get(null)).find(t=>t?.record));
+  assert.equal(rec.state,"done");assert.ok(rec.file.startsWith("春日漫游")&&rec.size>1000);
+  const saved=join((await host({op:"ping"})).folder,rec.file);
+  const tracks=execFileSync(join(root,"tools","ffprobe.exe"),["-v","error","-show_entries","stream=codec_type:format=duration","-of","csv=p=0",saved],{encoding:"utf8",windowsHide:true});
+  console.log("Captured",tracks);
+  unlinkSync(saved);
+  assert.match(tracks,/video/);assert.match(tracks,/audio/);
+  assert.ok(Number(tracks.trim().split(/\s+/).at(-1))>3.55,"Expected recording from the start");
+  await ui.locator("#clear").click();
+  await ui.getByText("还没有下载任务").waitFor();
+  await ui.locator("#home").click();
+  const current=await ui.locator("#source option").allTextContents();
+  await ui.locator("#source").selectOption(String(current.findIndex(v=>v.includes("HLS"))));
+  await ui.locator(".row").nth(1).waitFor();
+  await ui.locator("#download").click();
+  await ui.getByText("取消",{exact:true}).click();
+  await ui.getByText("已取消",{exact:true}).waitFor();
+  await ui.locator("#clear").click();
+  await ui.getByText("还没有下载任务").waitFor();
+  await ui.locator("#home").click();
+  await ui.locator("#source").selectOption(String(current.findIndex(v=>v.includes("MP4"))));
+  await ui.locator("#download").click();
+  await ui.getByText(/已完成|下载失败/).first().waitFor();
+  console.log(await ui.locator("#tasks").innerText());
+  const direct=await sw.evaluate(async()=>Object.values(await chrome.storage.session.get(null)).find(t=>t?.direct));
+  if(direct.state==="done"){
+    await sw.evaluate(async id=>{let [d]=await chrome.downloads.search({id});if(d.url.startsWith("http://127.0.0.1:") && d.filename.includes("春日漫游"))await chrome.downloads.removeFile(id)},direct.browserId);
+  }
+  assert.equal(direct.state,"done");
+  await ui.close();
+  if(process.argv.includes("--public-metadata")){
+    const bili="https://www.bilibili.com/video/BV1GJ411x7h7/";
+    await web.route(bili,r=>r.fulfill({contentType:"text/html;charset=utf-8",body:"<title>Webpage metadata test</title>"}));
+    await web.goto(bili);
+    ui=await popup();
+    await ui.locator(".row").nth(3).waitFor();
+    console.log(await ui.locator("body").innerText());
+    await ui.waitForTimeout(230);
+    await ui.locator("body").screenshot({path:join(root,"build","bili.png")});
+    await ui.emulateMedia({colorScheme:"dark"});
+    await ui.waitForTimeout(230);
+    await ui.locator("body").screenshot({path:join(root,"build","dark.png")});
+    await ui.locator("summary").click();
+    await ui.locator("#format").selectOption("1");
+    await ui.locator("#track").selectOption("1");
+    assert.match(await ui.locator(".row").first().innerText(),/H.265/);
+    await ui.locator("body").screenshot({path:join(root,"build","advanced.png")});
+  }
+  console.log("Edge tests passed");
+}finally{if(ctx)await ctx.close();s.close()}

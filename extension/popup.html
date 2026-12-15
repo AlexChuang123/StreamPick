@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>拾流 · 网页视频下载器</title>
+  <link rel="stylesheet" href="type.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7q2 0 2 2v9a2 2 0 0 1-2 2H5q-2 0-2-2zM3 11h18"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="4.5"/><path d="M10 9v6l5-3z" fill="currentColor" stroke-width="1.1"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 9 5-5 5 5M7 15l5 5 5-5"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="9" cy="6" r="1.9"/><circle cx="16" cy="12" r="1.9"/><circle cx="10" cy="18" r="1.9"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3v18a9 9 0 0 0 0-18Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14A9.2 9.2 0 0 1 10 3.1a9 9 0 1 0 10.9 10.9Z"/></symbol>
+  <symbol id="forward" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
+<div id="shell">
+<header>
+  <div class="brand"><img src="icon128.png" width="29" height="29" alt=""><h1>拾流</h1></div>
+  <nav class="glass segmented" aria-label="页面"><button id="home" class="on" aria-pressed="true">当前网页</button><button id="history" aria-pressed="false">下载任务 <span id="count" hidden></span></button></nav>
+  <div class="tools glass">
+    <button id="looks" class="icon" title="外观与液态玻璃" aria-label="外观与液态玻璃" aria-pressed="false"><svg><use href="#sliders"/></svg></button>
+    <button id="refresh" class="icon" title="重新扫描当前页面" aria-label="重新扫描"><svg><use href="#reload"/></svg></button>
+    <button id="dismiss" class="icon" title="关闭（Esc）" aria-label="关闭" hidden><svg><use href="#cross"/></svg></button>
+  </div>
+</header>
+<div id="content">
+<main id="panel">
+  <div id="sourceBox" hidden>
+    <div class="meta"><span id="host"></span><span id="duration"></span><span id="sourceNum"></span></div>
+    <h2 id="title"></h2>
+    <div class="selectWrap"><svg><use href="#film"/></svg><select id="source" aria-label="视频来源"></select><svg><use href="#chevron"/></svg></div>
+  </div>
+  <div id="prompt" role="status" hidden><div class="visual"><svg><use href="#film"/></svg></div><strong id="promptTitle"></strong><p id="promptText"></p>
+    <button class="secondary" id="probe">解析当前网页</button>
+  </div>
+  <section id="chooser" hidden>
+    <div class="line"><h3 id="qualityLabel">清晰度</h3><div class="switch segmented" role="group" aria-label="下载类型"><button id="video">视频</button><button id="audio">仅音频</button></div></div>
+    <div id="qualities" role="radiogroup" aria-labelledby="qualityLabel"></div>
+    <details id="advanced" hidden>
+      <summary>编码与音轨</summary>
+      <div id="formatBox" hidden><label for="format">视频编码</label><select id="format"></select></div>
+      <div id="audioBox" hidden><label for="track">配对音轨</label><select id="track"></select></div>
+    </details>
+    <div class="line" id="recordOptions" hidden>
+      <label><input type="checkbox" role="switch" id="fromStart"> 跳回开头播放</label>
+      <button class="text" id="retryLink">重试直链</button>
+    </div>
+    <div id="notice" role="status"></div>
+    <button id="download" class="primary"><svg><use href="#save"/></svg><span>下载</span></button>
+  </section>
+</main>
+<main id="tasks" hidden>
+  <div class="line"><h3>下载任务</h3><button id="clear" class="text">清除已结束记录</button></div>
+  <div id="taskList"></div>
+</main>
+<main id="appearance" hidden>
+  <div class="line"><h2>外观</h2><button class="text" id="resetLooks">恢复默认</button></div>
+  <div class="landscape">
+    <div class="glass segmented" id="mode" role="group" aria-label="颜色模式">
+      <button data-mode="system" aria-pressed="true"><svg><use href="#auto"/></svg>自动</button>
+      <button data-mode="light" aria-pressed="false"><svg><use href="#sun"/></svg>浅色</button>
+      <button data-mode="dark" aria-pressed="false"><svg><use href="#moon"/></svg>深色</button>
+    </div>
+  </div>
+  <section class="preferences group">
+    <div class="line"><label for="tint">液态玻璃</label><output id="amount" for="tint"></output></div>
+    <input type="range" id="tint" min="0" max="100" step="1" value="40" aria-describedby="rangeHint">
+    <div class="line ends"><span>透明</span><span>色调</span></div>
+    <label class="line reduce">降低透明度<input type="checkbox" id="solid" role="switch"></label>
+  </section>
+  <p id="rangeHint">向右拖动可增加色调，让背景更柔和。设置自动保存。</p>
+  <button class="group" id="help"><svg><use href="#info"/></svg>使用帮助与保存位置<svg><use href="#forward"/></svg></button>
+</main>
+<main id="guide" hidden>
+  <h2>使用拾流</h2>
+  <p>在视频页面播放几秒，按 <kbd>Alt + Shift + V</kbd> 打开弹窗。来源菜单可切换播放器、网页解析和网络中发现的媒体。</p>
+  <p>选中清晰度即可下载。相同画质可能有多种编码，优先试 H.264。独立音视频轨将在本机合并。下载时可以关闭弹窗，请保持 Edge 运行。</p>
+  <p>B 站优先按当前网页的登录状态获取画质。本机解析不读取浏览器 Cookie。YouTube 直链不可用时可选择「实时保存」，按网页播放画质重编码为 WebM。勾选「跳回开头播放」会改变播放位置。仅保存你有权下载的内容，不支持 DRM 和直播录制。</p>
+  <h3>保存位置</h3><p id="location"></p>
+  <p>直链使用 Edge 下载目录下的 StreamPick 文件夹。下载任务仅保留在本次浏览会话内。</p>
+  <button id="return" class="secondary">返回</button>
+</main>
+</div>
+<footer><button class="text" id="status"><i></i><span>连接本机助手…</span></button><button class="text" id="open"><svg><use href="#folder"/></svg>打开下载目录</button></footer>
+<div id="toast" role="alert" hidden></div>
+</div>
+<script type="module" src="appearance.js"></script>
+</body>
+</html>

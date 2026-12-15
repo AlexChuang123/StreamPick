@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "拾流 · 网页视频下载器",
+  "short_name": "拾流",
+  "version": "1.2.0",
+  "description": "发现当前标签页的视频，选择画质或音轨下载。支持直链、HLS、DASH 和本机音视频合并。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAufc/s4sIzQ9ejaIbsS6rcJxm34auH2FKfYQCtYlB3JMeW0hhpfl6Hh7HU2MleVew6T+KZLOi6TxorWfC2lNKeE6XPHG9ZMx0UyEwDxEip3BXh7QeHTx6F8SIuADq8sEMrNB0av5x26Z/UnOoW7ZPgIsBDLikUJoOWgQW5hjia/MWFz0cSARNkEHRVawhLl2h+NPecF4PUfNKfaQ4OZoTECeDtBBtrq5GjAdmMZqVl58fjNwDlpQA4lYdFkNPYA0tAcj6LUmYE7Lm8rtQ5QB9Fo1hIH/ROQ8mh57Cna81cNncfNLLhdXUWVRlHhj550tobh6Qrpume8dBNh7eLZ5zAwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "webRequest",
+    "downloads",
+    "storage",
+    "nativeMessaging",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "web_accessible_resources": [{
+    "resources": ["popup.html"],
+    "matches": ["https://*/*", "http://*/*"]
+  }],
+  "action": {
+    "default_title": "拾流 · 下载当前网页的视频",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      },
+      "description": "打开拾流"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# Machine-local files and installer payload
+/build/
+/tools/
+/native/local.streampick.edge.json
+/native/*.exe
+/native/*.pdb
+*.zip
+*.part
+*.log
+node_modules/
+.env
+.env.*
+Thumbs.db
+.DS_Store

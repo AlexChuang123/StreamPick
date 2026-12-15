@@ -1,0 +1,31 @@
+/* The Apple HIG macOS text styles are mapped to logical CSS pixels at 1x.
+   macOS uses its own optical sizing and tracking. Other engines use the
+   specified SF tracking values for running Latin text. */
+@font-face{
+  font-family:"Inter Local";src:url("inter.woff2") format("woff2");
+  font-weight:100 900;font-style:normal;font-display:swap
+}
+:root{
+  --fallback:"Inter Local","PingFang SC","苹方-简","SF Arabic","SF Hebrew","Hiragino Sans","Apple SD Gothic Neo","Noto Sans SC","Microsoft YaHei UI",sans-serif;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",var(--fallback);
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",var(--fallback);
+  --title-1:700 22px/26px var(--display);--track-1:-.26px;
+  --title-2:700 17px/22px var(--ui);--track-2:-.43px;
+  --title-3:600 15px/20px var(--ui);--track-3:-.23px;
+  --body:400 13px/16px var(--ui);--track-body:-.08px;
+  --callout:400 12px/15px var(--ui);--track-callout:0px;
+  --small:400 11px/14px var(--ui);--track-small:.06px
+}
+body{font:var(--body);letter-spacing:var(--track-body);font-optical-sizing:auto;
+  font-kerning:normal;-webkit-font-smoothing:antialiased;line-break:strict;word-break:normal;
+  font-variant-ligatures:common-ligatures;text-rendering:optimizeLegibility}
+button,input,select,option,output,kbd,code,summary{font:inherit;letter-spacing:inherit;color:inherit}
+h1,h2,h3,p,strong{margin:0}
+h1,h2{font:var(--title-2);letter-spacing:var(--track-2)}
+h3,.row strong,.preferences label,.primary,.secondary{font:var(--body);font-weight:600;letter-spacing:var(--track-body)}
+#prompt strong,.empty strong,#appearance h2,#tasks h3,#guide h2{font:var(--title-1);letter-spacing:var(--track-1)}
+#duration,.row .size,output,progress,#count,.job small,.row strong,small{font-variant-numeric:tabular-nums}
+#notice,#rangeHint,.ends,.meta,.row small,.job small,.row .size,#advanced,.text,.switch button,.jobhead span,.job p{
+  font:var(--callout);letter-spacing:var(--track-callout);font-variant-numeric:tabular-nums}
+#count{font:var(--small);font-weight:600;letter-spacing:var(--track-small)}
+@supports(font:-apple-system-body){:root{--track-1:normal;--track-2:normal;--track-3:normal;--track-body:normal}}

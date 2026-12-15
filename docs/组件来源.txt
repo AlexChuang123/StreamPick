@@ -1,0 +1,41 @@
+StreamPick 1.2.0 for Windows x64
+
+第三方程序原样放在 tools 中，独立运行。适用各自的许可证。
+本机助手及扩展的源码在 native 和 extension 中。
+
+yt-dlp 2026.12.12 Windows x64
+https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+https://github.com/yt-dlp/yt-dlp/tree/2026.12.12
+yt-dlp.exe  SHA-256 4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6
+请参阅 yt-dlp-LICENSE.txt 和 yt-dlp-third-party.txt。捆绑的独立程序含 GPL 组件。
+
+Deno 2.9.9 Windows x64
+https://github.com/denoland/deno/releases/tag/v2.9.9
+https://github.com/denoland/deno/tree/v2.9.9
+deno-x86_64-pc-windows-msvc.zip  SHA-256 efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade
+请参阅 Deno-LICENSE.txt。
+
+FFmpeg / FFprobe shared LGPL x64, N-129980-g60a52807d7-20261214
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases
+https://github.com/FFmpeg/FFmpeg/tree/60a52807d7
+https://github.com/FFmpeg-Builds/FFmpeg-Builds
+ffmpeg-master-latest-win64-lgpl-shared.zip  SHA-256 99ff6b9db245cc23ffd4ac0b7e67af5468034fe053df1b2d5a8559f8c999ab3f
+请参阅 FFmpeg-LICENSE.txt 和 GPL-3.0.txt。仅提取 ffmpeg、ffprobe 和运行所需的 DLL。源归档为滚动更新，下载同一名称的新版本时哈希可能不同。
+
+Inter 可变字体，@fontsource-variable/inter 5.3.2，Latin normal
+https://github.com/rsms/inter
+https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.3.2.tgz
+extension/inter.woff2  SHA-256 2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa
+随附许可见 Inter-LICENSE.txt。其他字体由浏览器从系统中选择。扩展不会在线获取字体。
+
+界面设计参考
+https://developer.apple.com/design/human-interface-guidelines/typography
+https://developer.apple.com/design/human-interface-guidelines/materials
+https://support.apple.com/zh-cn/guide/iphone/-iphd6804774e/ios
+https://developer.apple.com/documentation/technologyoverviews/managing-the-fonts-for-your-app
+
+参考
+https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging
+https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading
+https://github.com/yt-dlp/yt-dlp/wiki/EJS
+https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/captureStream
